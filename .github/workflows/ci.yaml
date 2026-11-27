@@ -33,9 +33,10 @@ jobs:
       - run: go vet ./...
       - run: go test -v ./...
 
+  # Not in the template repository itself: only in the apps created from it.
   image:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !github.event.repository.is_template
     runs-on: ubuntu-24.04
     permissions:
       contents: read
