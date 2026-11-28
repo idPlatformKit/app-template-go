@@ -69,7 +69,10 @@ Once per installation (GitHub org), by an org owner:
    - variables `IDPK_DEPLOY_APP_ID` (the App ID) and `IDPK_INSTANCES_REPO` (`<org>/<instances repository>`);
    - secret `IDPK_DEPLOY_APP_PRIVATE_KEY`: the content of the `.pem` file. Then delete the file.
 
-Then, in each app's repository: the variable **`IDPK_TENANT`**, the tenant the app belongs to (Settings → Secrets and variables → Actions → Variables).
+Then, in each app's repository:
+
+- the variable **`IDPK_TENANT`**, the tenant the app belongs to (Settings → Secrets and variables → Actions → Variables);
+- after the first push to `main`, make the image public: the org's Packages → the package named after the repository → Package settings → Change visibility → **Public**. The package GHCR creates is private even for a public repository, and the platform pulls images anonymously (no pull secrets yet): until then, the app's pods stay in `ImagePullBackOff`.
 
 The CI uses short-lived tokens of that App, for the instances repository only: the pull requests are authored by the App, and name the commit and who pushed it. Nothing in this repository can change anything else.
 
