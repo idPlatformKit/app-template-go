@@ -2,7 +2,7 @@
 
 **The starting point of a Go REST API on IdPlatformKit**: the code, its Dockerfile, its `app.yaml`, and a CI that builds the image once and deploys it to your tenant's staging, then promotes the same image to prod.
 
-It's a GitHub template repository: **Use this template** creates your app's repository. The portal's New app template will do it for you, configured (planned in [#24](https://github.com/idPlatformKit/Orchestrator/issues/24)).
+It's a GitHub template repository: **Use this template** creates your app's repository. The portal's **New app** template does it for you: it creates the repository in your org with the app's name, its tenant and its catalog entity, and the CI deploys it to staging right away.
 
 ```mermaid
 flowchart LR
@@ -69,11 +69,12 @@ Once per installation (GitHub org), by an org owner:
 4. In the org's Settings → Secrets and variables → Actions:
    - variables `IDPK_DEPLOY_APP_ID` (the App ID) and `IDPK_INSTANCES_REPO` (`<org>/<instances repository>`);
    - secret `IDPK_DEPLOY_APP_PRIVATE_KEY`: the content of the `.pem` file. Then delete the file.
+5. **Allow public packages**: the org's Settings → Packages → Package creation → check **Public**. The platform pulls images anonymously (no pull secrets yet), and the image a public app repository publishes is public only if the org allows it.
 
-Then, in each app's repository:
+Then, in each app's repository (the portal's New app template does it for you):
 
 - in one commit, the app's **`name`** in `app.yaml` and its **`tenant`** in `.idpk/config.yaml`, one of the installation's tenants (`tenants/<tenant>.yaml` on the instances repository). The CI doesn't deploy until the tenant is set, and deploys as soon as it is: set both together, or the app is deployed under the name `app`;
-- after the first push to `main`, make the image public: the org's Packages → the package named after the repository → Package settings → Change visibility → **Public**. If public is disabled there, the org doesn't allow public packages yet: the org's Settings → Packages → Package creation → check **Public** (once per org). The package GHCR creates is private even for a public repository, and the platform pulls images anonymously (no pull secrets yet): until then, the app's pods stay in `ImagePullBackOff`.
+- nothing to do for the image of a public repository: the CI publishes it with the repository's visibility, public. If the repository is private, or its image was first published before step 5 (it then stays private), make it public after the first push to `main`: the org's Packages → the package named after the repository → Package settings → Change visibility → **Public**. Until then, the app's pods stay in `ImagePullBackOff`.
 
 The CI uses short-lived tokens of that App, for the instances repository only: the pull requests are authored by the App, and name the commit and who pushed it. Nothing in this repository can change anything else.
 
