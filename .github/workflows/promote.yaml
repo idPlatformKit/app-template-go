@@ -25,13 +25,12 @@ jobs:
       - name: Check the configuration
         id: target
         env:
-          TENANT: ${{ vars.IDPK_TENANT }}
           INSTANCES: ${{ vars.IDPK_INSTANCES_REPO }}
           APP_ID: ${{ vars.IDPK_DEPLOY_APP_ID }}
           HAS_KEY: ${{ secrets.IDPK_DEPLOY_APP_PRIVATE_KEY != '' }}
         run: |
           missing=""
-          [ -n "$TENANT" ] || missing="$missing variable IDPK_TENANT,"
+          [ -n "$(yq eval '.tenant // ""' app/.idpk/config.yaml)" ] || missing="$missing tenant in .idpk/config.yaml,"
           [ -n "$INSTANCES" ] || missing="$missing variable IDPK_INSTANCES_REPO,"
           [ -n "$APP_ID" ] || missing="$missing variable IDPK_DEPLOY_APP_ID,"
           [ "$HAS_KEY" = true ] || missing="$missing secret IDPK_DEPLOY_APP_PRIVATE_KEY,"
@@ -59,7 +58,6 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.token.outputs.token }}
           APP_SLUG: ${{ steps.token.outputs.app-slug }}
-          TENANT: ${{ vars.IDPK_TENANT }}
           INSTANCES: ${{ vars.IDPK_INSTANCES_REPO }}
           AUTHOR: ${{ github.actor }}
         run: ./app/.idpk/deploy.sh prod
