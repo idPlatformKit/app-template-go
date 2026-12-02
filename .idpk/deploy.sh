@@ -8,13 +8,16 @@
 #                       digest of the staging manifest on the instances
 #                       repository's main branch
 #
-# Environment: TENANT, INSTANCES (<owner>/<repo>), GH_TOKEN (can push to it
+# The tenant comes from .idpk/config.yaml.
+# Environment: INSTANCES (<owner>/<repo>), GH_TOKEN (can push to it
 # and open pull requests), APP_SLUG (the GitHub App, for the commit author),
 # IMAGE (staging), AUTHOR (who triggered it).
 set -euo pipefail
 
 env=$1
 name=$(yq eval '.name' app/app.yaml)
+TENANT=$(yq eval '.tenant // ""' app/.idpk/config.yaml)
+[ -n "$TENANT" ] || { echo "::error::No tenant in .idpk/config.yaml"; exit 1; }
 namespace="$TENANT-$env"
 target="apps/$namespace/$name.yaml"
 cd instances
