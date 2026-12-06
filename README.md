@@ -87,14 +87,23 @@ The tenant must run in the environment (`spec.environments` of `tenants/<tenant>
 
 ## Running it locally
 
+With [`idpk`](https://github.com/idPlatformKit/idpk), IdPlatformKit's CLI (`go install github.com/idPlatformKit/idpk/cmd/idpk@latest`, and Docker):
+
 ```sh
-docker run -d --name app-db -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:17
-DATABASE_URL=postgres://postgres:dev@localhost:5432/postgres?sslmode=disable go run .
+idpk dev -- go run .      # starts the app's Postgres, then runs the app with its DATABASE_URL
 curl -X POST localhost:8080/items -d '{"name": "first"}'
 curl localhost:8080/items
+idpk dev down             # stops the database; --volumes deletes its data
 ```
 
-`idpk dev` will run the app's services from `app.yaml` for you ([#33](https://github.com/idPlatformKit/Orchestrator/issues/33)).
+`idpk dev` reads `app.yaml`: it runs each service in a container and gives the app the same environment variables as in the cluster, resolved by the same code. `idpk dev env` prints them, for an IDE.
+
+Without `idpk`:
+
+```sh
+docker run -d --name app-db -e POSTGRES_PASSWORD=dev -p 5432:5432 postgres:18
+DATABASE_URL=postgres://postgres:dev@localhost:5432/postgres?sslmode=disable go run .
+```
 
 ## License
 
